@@ -25,8 +25,8 @@ async function iniciar() {
 }
 
 function login() {
-  tela.innerHTML = `<section><form id="f"><label>E-mail<input id="email" type="email" required></label>
-  <label>Senha<input id="senha" type="password" required></label><button>Entrar</button></form></section>`;
+  tela.innerHTML = `<section><h2>Que bom te ver</h2><p>Entre com o seu e-mail e senha.</p><form id="f"><label>E-mail<input id="email" type="email" required></label>
+  <label>Senha<input id="senha" type="password" required></label><button class="grande">Entrar</button></form></section>`;
   $('#f').onsubmit = async e => {
     e.preventDefault();
     const { error } = await db.auth.signInWithPassword({ email: $('#email').value, password: $('#senha').value });
@@ -36,9 +36,9 @@ function login() {
 
 async function inicio() {
   const { data = [] } = await db.from('fichas').select('*').order('id', { ascending: false });
-  tela.innerHTML = `<button class="grande" id="novo">Publicar produto novo</button>
-  <button class="grande sec" id="alt">Alterar ou adicionar informações de produto já publicado</button>
-  <h2>Enviados</h2>` + (data || []).map(f => `<div class="ficha"><b>Nº ${f.id} ${esc(f.dados.nome)}</b><br>${esc(f.status)}<br>
+  tela.innerHTML = `<button class="grande" id="novo">Publicar produto novo<small>Um produto que ainda não está na loja</small></button>
+  <button class="grande sec" id="alt">Alterar produto já publicado<small>Mudar ou adicionar fotos, preço, estoque e mais</small></button>
+  <h2>Seus envios</h2>` + (data?.length ? '' : '<section>Nada enviado ainda. Escolha uma opção acima para começar.</section>') + (data || []).map(f => `<div class="ficha"><b>Nº ${f.id} ${esc(f.dados.nome)}</b><br><span class="status" data-s="${esc(f.status)}">${esc(f.status)}</span><br>
   <a class="btn sec" target="_blank" href="${zap(f.dados.nome, f.id)}">Pedido especial no WhatsApp</a></div>`).join('');
   $('#novo').onclick = () => formulario('novo', data);
   $('#alt').onclick = () => formulario('alteracao', data);
@@ -48,7 +48,7 @@ function formulario(tipo, antigas) {
   fotos = [];
   const novo = tipo === 'novo';
   tela.innerHTML = `<button class="sec" id="voltar">Voltar</button><form id="f">
-  <section><h2>${novo ? 'Produto novo' : 'Alterar produto publicado'}</h2>
+  <section><h2>${novo ? '1. Sobre o produto' : '1. O que vai mudar'}</h2>
   ${novo ? '' : '<p>Preencha só o que muda.</p>'}
   <label>Nome do produto (até 120)<input id="nome" maxlength="120" list="produtos" required></label><small id="cont">0/120</small>
   <datalist id="produtos">${(antigas || []).map(f => `<option value="${esc(f.dados.nome)}">`).join('')}</datalist>
@@ -57,17 +57,17 @@ function formulario(tipo, antigas) {
   <label>Preço (R$)<input id="preco" type="number" min="0" step="0.01"></label>
   <label>Idade recomendada<input id="idade" placeholder="Ex.: 0 a 12 meses"></label>
   <label>Observações do produto: o que o cliente recebe?<textarea id="obs" rows="4" placeholder="Ex.: chega só o vestido, sem calcinha e sem laço"></textarea></label></section>
-  <section><h3>Cores e tamanhos</h3>
+  <section><h2>2. Cores, tamanhos e estoque</h2>
   <label>Cores (separe por vírgula)<input id="cores" placeholder="Vermelho, Rosa Bebê, Branco"></label>
   <label>Tamanhos</label>${TAMANHOS.map(t => `<label class="tam"><input type="checkbox" value="${t}">${t}</label>`).join('')}
   <label>Outros tamanhos (vírgula)<input id="outros"></label>
   <h3>Tabela de medidas e preço</h3><p>Preço vazio = preço geral.</p><div class="rolar" id="medidas"></div>
   <label>Ou imagem da tabela<input id="imgTabela" type="file" accept="image/*"></label>
   <h3>Estoque</h3><div class="rolar" id="estoque"></div></section>
-  <section><label>Vídeos MP4 (até 50 MB cada)<input id="videos" type="file" accept="video/mp4" multiple></label>
+  <section><h2>3. Vídeos e envio</h2><label>Vídeos MP4 (até 50 MB cada)<input id="videos" type="file" accept="video/mp4" multiple></label>
   <label>Observação sobre os vídeos<textarea id="obsVideo" placeholder="Davi, junte esses vídeos…"></textarea></label>
-  <button id="enviar">Revisar e enviar</button>
-  <a class="btn sec" id="zap" target="_blank" href="${zap('')}">Pedido especial</a></section></form>`;
+  <button class="grande" id="enviar">Revisar e enviar</button>
+  <a class="btn sec" id="zap" target="_blank" href="${zap('')}">Pedido especial no WhatsApp</a></section></form>`;
   $('#voltar').onclick = inicio;
   $('#nome').oninput = e => { $('#cont').textContent = e.target.value.length + '/120'; $('#zap').href = zap(e.target.value); };
   $('#inFotos').onchange = e => {
@@ -79,6 +79,7 @@ function formulario(tipo, antigas) {
   document.querySelectorAll('.tam input').forEach(c => c.onchange = grades);
   $('#f').onsubmit = e => { e.preventDefault(); enviar(tipo); };
   grades();
+  scrollTo(0, 0);
 }
 
 function previa() {
