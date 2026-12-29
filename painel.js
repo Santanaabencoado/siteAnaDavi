@@ -5,9 +5,9 @@ async function painel(filtro = '') {
   if (error) return aviso(error.message);
   tela.innerHTML = `<select id="filtro" aria-label="Filtrar por status"><option value="">Todos os status</option>${
     STATUS.map(s => `<option ${s === filtro ? 'selected' : ''}>${s}</option>`).join('')}</select>
-    <button class="sec" id="atualizar">Atualizar</button><p></p>` +
+    <button class="sec" id="atualizar">Atualizar</button><p>${STATUS.map(s => `<span class="status" data-s="${s}">${s}: ${data.filter(f => f.status === s).length}</span>`).join(' ')}</p>` +
     (data.filter(f => !filtro || f.status === filtro).map(f => `<div class="ficha">
-      <b>Nº ${f.id} ${esc(f.dados.nome)}</b><br>${f.tipo === 'novo' ? 'Produto novo' : 'Alteração'}, ${esc(f.status)}, ${new Date(f.criado_em).toLocaleString('pt-BR')}<br>
+      <b>Nº ${f.id} ${esc(f.dados.nome)}</b><br><span class="status" data-s="${esc(f.status)}">${esc(f.status)}</span> ${f.tipo === 'novo' ? 'Produto novo' : 'Alteração'}, ${new Date(f.criado_em).toLocaleString('pt-BR')}<br>
       <button data-id="${f.id}">Abrir ficha</button></div>`).join('') || '<section>Nenhuma ficha aqui.</section>');
   $('#filtro').onchange = e => painel(e.target.value);
   $('#atualizar').onclick = () => painel(filtro);
